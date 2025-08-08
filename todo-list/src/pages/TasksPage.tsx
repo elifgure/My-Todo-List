@@ -3,11 +3,13 @@ import Header from "../components/Layout/Header";
 import { Calendar, Filter, Plus, Search } from "lucide-react";
 import { Category, Priority, Task } from "../types";
 import TaskCard from "../components/TaskCard";
+import AddTask from "../components/AddTask";
 
 const TasksPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [filterCategory, setFilterCategory] = useState<Category>("all");
   const [filterPriority, setFilterPriority] = useState<Priority>("all");
+  const [showAddModal, setShowAddModal] = useState<boolean>(false)
   const [tasks, setTasks] = useState<Task[]>([
     {
       id: "1",
@@ -71,6 +73,13 @@ const TasksPage: React.FC = () => {
     const handleToggleComplete= (id: string)=>{
       setTasks(tasks.map((task)=>(task.id === id) ? {...task, completed:!task.completed} : task))
     }
+    const handleAddTask = (newTask: Omit<Task, "id">)=>{
+      const task: Task = {
+        ...newTask,
+         id: Date.now().toString()
+      }
+      setTasks(prev=>[...prev, task])
+    }
   return (
     <div className="min-h-screen bg-gray-50">
       <Header />
@@ -84,7 +93,7 @@ const TasksPage: React.FC = () => {
               tamamlandı
             </p>
           </div>
-          <button className="bg-gray-900 text-white px-6 py-3 rounded-lg hover:bg-gray-800 transition-colors flex items-center space-x-2">
+          <button className="bg-gray-900 text-white px-6 py-3 rounded-lg hover:bg-gray-800 transition-colors flex items-center space-x-2" onClick={()=>setShowAddModal(true)}>
             <Plus className="w-5 h-5" />
             <span>Yeni Görev</span>
           </button>
@@ -119,7 +128,7 @@ const TasksPage: React.FC = () => {
             </select>
             <select
               className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              value={filterCategory}
+              value={filterPriority}
               onChange={(e) => setFilterPriority(e.target.value as Priority)}
             >
               <option value="all">{priorityLabels.all}</option>
@@ -155,6 +164,7 @@ const TasksPage: React.FC = () => {
             />
           ))}
         </div>
+        <AddTask isOpen={showAddModal} onClose={()=>setShowAddModal(false)} onAddTask={handleAddTask}/>
       </div>
     </div>
   );

@@ -10,8 +10,7 @@ interface TaskCardProps {
 }
 
 const TaskCard: React.FC<TaskCardProps> = ({ task, onToggleComplete, onDelete, onEdit }) => {
-  // Handle undefined task
-  if (!task) {
+ if (!task) {
     return (
       <div className="bg-white p-4 rounded-lg border border-gray-200 animate-pulse">
         <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
