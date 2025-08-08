@@ -1,4 +1,3 @@
-import React from 'react'
 import logo from '../../assets/MyTodo-logo-transparent.png'
 
 const Footer = () => {

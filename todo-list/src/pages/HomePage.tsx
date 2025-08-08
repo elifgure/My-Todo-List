@@ -1,4 +1,4 @@
-import React from 'react'
+
 import Header from '../components/Layout/Header'
 import { ArrowRight, CheckCircle, Clock, Calendar } from "lucide-react";
 import Footer from '../components/Layout/Footer';
