@@ -9,7 +9,9 @@ const TasksPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [filterCategory, setFilterCategory] = useState<Category>("all");
   const [filterPriority, setFilterPriority] = useState<Priority>("all");
-  const [showAddModal, setShowAddModal] = useState<boolean>(false)
+
+  const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [showAddModal, setShowAddModal] = useState<boolean>(false);
   const [tasks, setTasks] = useState<Task[]>([
     {
       id: "1",
@@ -64,22 +66,46 @@ const TasksPage: React.FC = () => {
     const matchesPriority =
       filterPriority === "all" || task.priority === filterPriority;
     return matchesCategory && matchesSearch && matchesPriority;
-
-    
   });
-  const handleDeleteTask = (id: string)=>{
-      setTasks(tasks.filter((task)=> task.id !== id ))
+  const handleDeleteTask = (id: string) => {
+    setTasks(tasks.filter((task) => task.id !== id));
+  };
+  const handleToggleComplete = (id: string) => {
+    setTasks(
+      tasks.map((task) =>
+        task.id === id ? { ...task, completed: !task.completed } : task
+      )
+    );
+  };
+  const handleAddTask = (newTask: Omit<Task, "id">) => {
+    const task: Task = {
+      ...newTask,
+      id: Date.now().toString(),
+    };
+    setTasks((prev) => [...prev, task]);
+  };
+  const handleEditTask = (updatedTask: Task) => {
+    setTasks((prev) =>
+      prev.map((task) => (task.id === updatedTask.id ? updatedTask : task))
+    );
+  };
+  // edit butonu için
+  const handleOpenEdit = (id: string) => {
+    const taskToEdit = tasks.find((task) => task.id === id);
+    if (taskToEdit) {
+      setEditingTask(taskToEdit);
+      setShowAddModal(true);
     }
-    const handleToggleComplete= (id: string)=>{
-      setTasks(tasks.map((task)=>(task.id === id) ? {...task, completed:!task.completed} : task))
-    }
-    const handleAddTask = (newTask: Omit<Task, "id">)=>{
-      const task: Task = {
-        ...newTask,
-         id: Date.now().toString()
-      }
-      setTasks(prev=>[...prev, task])
-    }
+  };
+  // yeni görev butonu fonks
+  const handleOpenAdd = () => {
+    setEditingTask(null);
+    setShowAddModal(true);
+  };
+  const handleCloseModal = () => {
+    setShowAddModal(false);
+    setEditingTask(null);
+  };
   return (
     <div className="min-h-screen bg-gray-50">
       <Header />
@@ -93,7 +119,10 @@ const TasksPage: React.FC = () => {
               tamamlandı
             </p>
           </div>
-          <button className="bg-gray-900 text-white px-6 py-3 rounded-lg hover:bg-gray-800 transition-colors flex items-center space-x-2" onClick={()=>setShowAddModal(true)}>
+          <button
+            className="bg-gray-900 text-white px-6 py-3 rounded-lg hover:bg-gray-800 transition-colors flex items-center space-x-2"
+            onClick={handleOpenAdd}
+          >
             <Plus className="w-5 h-5" />
             <span>Yeni Görev</span>
           </button>
@@ -159,12 +188,17 @@ const TasksPage: React.FC = () => {
               task={task}
               onToggleComplete={handleToggleComplete}
               onDelete={handleDeleteTask}
-              onEdit={(id)=>console.log("Edit task:", id)
-              }
+              onEdit={handleOpenEdit}
             />
           ))}
         </div>
-        <AddTask isOpen={showAddModal} onClose={()=>setShowAddModal(false)} onAddTask={handleAddTask}/>
+        <AddTask
+          isOpen={showAddModal}
+          onClose={handleCloseModal}
+          onAddTask={handleAddTask}
+          onEditTask={handleEditTask}
+          editingTask={editingTask}
+        />
       </div>
     </div>
   );

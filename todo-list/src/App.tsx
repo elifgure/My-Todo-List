@@ -1,12 +1,7 @@
-import TaskCard from "./components/TaskCard";
-import HomePage from "./pages/HomePage";
-import TasksPage from "./pages/TasksPage";
+import MainRoutes from "./routes/MainRoutes";
 
 function App() {
-  return <>
-  {/* <HomePage /> */}
-  <TasksPage />
-  </>;
+  return <MainRoutes />;
 }
 
 export default App;
